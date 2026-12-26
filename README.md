@@ -1,15 +1,6 @@
 # td3-lagrangian-pirl
 *28th IEEE International Conference on Intelligent Transportation Systems (ITSC 2025)*
 
-## Implementation Notes
-
-This repository is an archived snapshot of undergraduate research code and is no longer actively maintained. All original training logs, checkpoints, and evaluation trajectories are preserved as-is. Please note the following implementation details when referencing this codebase:
-
-- **Upstream Baseline:** Several CARLA environment, dynamics approximation, and terminal-reward behaviors are inherited directly from the upstream [DQN-PIRL (ITSC 2024)](https://github.com/hoshino06/pirl_itsc2024) implementation.
-- **Action Execution Interface:** The main experiments (`pirl_carla`, `pirl_carla_la`) optimize a continuous TD3 policy paired with a quantized action execution interface; an exploratory fully continuous execution variant is stored separately in `pirl_carla_lacon`.
-- **Lagrangian Constraint Gradient:** In the archived Lagrangian training scripts, the constraint term is detached from the Actor's computation graph and does not backpropagate gradients directly to the Actor parameters.
-- **Value Heatmaps:** The heatmaps in the paper visualize independently min-max normalized Critic Q-values rather than calibrated absolute safety probabilities, and should be interpreted as relative spatial value distributions.
-
 ## Requirements
 
 1. Tested on Ubuntu 22.04.4 LTS.
@@ -62,3 +53,10 @@ python safety_probability_td3_town2.py
 ```
 
 > **Note:** When running parts of these scripts, you can set optional parameters (e.g., `--no_gpu`, `--lr`, etc.).
+
+## Notes
+
+- Portions of the CARLA environment and reward logic are adapted from [DQN-PIRL (ITSC 2024)](https://github.com/hoshino06/pirl_itsc2024).
+- `pirl_carla`, `pirl_carla_la`, and `pirl_carla_town2` pair a continuous TD3 policy with a quantized action interface; `pirl_carla_lacon` is an exploratory fully continuous variant.
+- The released Lagrangian scripts incorporate the penalty into the actor loss and implement separate multiplier updates. Tensor detachment during PDE residual computation prevents the penalty from contributing gradients to the actor parameters. The residual calculation also contains state-indexing and sign inconsistencies across variants.
+- TD3-based value heatmaps visualize min–max normalized Critic Q-values (relative distributions).
