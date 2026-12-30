@@ -1,0 +1,13 @@
+{
+  "scenario": "town02",
+  "map_file": "",
+  "action_mode": "continuous",
+  "seed": 1,
+  "dt": 0.05,
+  "horizon_min": 1,
+  "horizon_max": 100,
+  "lateral_limit": 1.0,
+  "min_speed": 0.5,
+  "preview_spacing": 1.0,
+  "lagrangian": true
+}

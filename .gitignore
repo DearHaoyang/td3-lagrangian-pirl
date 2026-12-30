@@ -172,3 +172,14 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# v2 local runs, models and machine-specific files
+/runs/
+*.pt
+*.pth
+*.ckpt
+*.tfevents.*
+.env.*
+*.pem
+*.key
+.DS_Store

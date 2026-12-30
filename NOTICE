@@ -1,0 +1,23 @@
+TD3-Lagrangian-PIRL 2.0.0
+Copyright 2026 TD3-Lagrangian-PIRL contributors
+License for project contributions: Apache-2.0 (see LICENSE).
+
+The archived pirl_carla* directories include work from pirl_itsc2024,
+Copyright (c) 2024 Hikaru Hoshino. The environment credits Hikaru Hoshino,
+Jiaxing Li and Arnav Menon. The MapC file, scenario conventions and vehicle
+model parameters in v2 also derive from this baseline.
+https://github.com/hoshino06/pirl_itsc2024/tree/ad4fad8d6bb69fc86b7271f8cc464c9e0feec091
+See LICENSES/pirl_itsc2024-MIT.txt.
+
+The archived twin-critic implementation follows the reference TD3 code,
+Copyright (c) 2020 Scott Fujimoto.
+https://github.com/sfujim/TD3/tree/34770ccdcb51df6f6c7d85c1ba7e40d71b940d16
+See LICENSES/TD3-MIT.txt.
+
+The drifting track is credited by pirl_itsc2024 to drift_drl,
+Copyright (c) 2020 Peide Cai.
+https://github.com/caipeide/drift_drl/tree/9f3a125f76ac2c0415014a761a514a511553322c
+See LICENSES/drift_drl-MIT.txt.
+
+The third-party notices apply to their respective portions. CARLA and its
+Python client are external dependencies. No CARLA distribution is included.

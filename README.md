@@ -1,62 +1,48 @@
-# td3-lagrangian-pirl
-*28th IEEE International Conference on Intelligent Transportation Systems (ITSC 2025)*
+# TD3-Lagrangian-PIRL · 2.0.0
 
-## Requirements
+[简体中文](README.zh-CN.md) · [Algorithm](docs/algorithm.md) · [Usage](docs/usage.md) · [Changes](CHANGELOG.md)
 
-1. Tested on Ubuntu 22.04.4 LTS.
-2. NVIDIA GPU equipped with driver installed (tested on GeForce RTX 3080 / RTX 5070 Ti).
-3. Install [CARLA simulator](https://carla.org/), an open-source simulator for autonomous driving research (tested on CARLA 0.9.15).
-4. Install [Anaconda](https://www.anaconda.com/), a package manager, environment manager, and Python distribution.
-5. Set up the conda environment:
-   ```console
-   conda env create -f environment.yml
-   ```
+A PyTorch implementation of finite-horizon driving control for MapC and Town02, based on [Xi, Xie and Yang, ITSC 2025](https://doi.org/10.1109/ITSC60802.2025.11423639). Version 2 implements the algorithm with a differentiable physics constraint, a bounded multiplier and a shared CARLA interface. This release contains no new training results.
 
-## Directory Structure
+## What the controller optimizes
 
-`td3-lagrangian-pirl/`
+The policy seeks to stay inside a lateral corridor and above a minimum forward speed for the remaining horizon. Each episode returns one on survival and zero on failure. Both critics combine temporal-difference, PDE and boundary losses. The actor maximizes Q1 subject to a bound on the mean squared PDE residual. The residual measures consistency with the local vehicle model. It does not bound the probability of a crash.
 
-1. `pirl_carla`: TD3-PIRL safe-drifting on MapC
-2. `pirl_carla_la`: TD3-Lagrangian-PIRL safe-drifting on MapC
-3. `pirl_carla_lacon`: TD3-Lagrangian-PIRL safe-drifting on MapC (full continuous-action)
-4. `pirl_carla_town2`: TD3-PIRL high-speed turning on Town2
+| Mode | Policy and control |
+| --- | --- |
+| Continuous, default | Two bounded outputs directly control steering and throttle. |
+| Discrete | A categorical policy uses the 25 steering–throttle pairs. Policy gradients use the exact sum over the grid. |
+| `--no-lagrangian` | Keeps both physics-informed critics and disables the actor constraint in either mode. |
 
-## Quick Start
+## Offline setup
 
-### 1. Setup environment and CARLA
+From the repository or source package root, use Python 3.10 or newer. These commands run without a simulator.
+
 ```bash
-conda activate td3_pirl
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python -m pytest -q
+pirl-train --config configs/mapc.json --check
+pirl-train --config configs/town02.json --mode discrete --check
 ```
 
-### 2. Safe Drifting (TD3-PIRL, TD3-Lagrangian-PIRL(con))
-```bash
-cd pirl_carla
-~/carla/carla_0_9_15/CarlaUE4.sh -carla-rpc-port=4000 &
-python training_td3_pirl_MapC.py
-```
-```bash
-~/carla/carla_0_9_15/CarlaUE4.sh -carla-rpc-port=5000 &
-python verification_TD3_MapC.py
-python safety_probability_td3_mapC.py
-```
+## With CARLA
 
-### 3. High-Speed Turning (Town2)
+For CARLA 0.9.15 use CPython 3.10 on x86-64 Linux or Windows and a matching server. Start a dedicated server first. The adapter loads the selected world. Each command writes to a new directory.
+
 ```bash
-cd pirl_carla_town2
-~/carla/carla_0_9_15/CarlaUE4.sh -carla-rpc-port=2000 &
-python training_td3_pirl_Town2.py
-```
-```bash
-~/carla/carla_0_9_15/CarlaUE4.sh -carla-rpc-port=3000 &
-python verification_TD3_Town2.py
-python safety_probability_td3_town2.py
+python -m pip install -e ".[carla]"
+pirl-train --config configs/mapc.json --port 4000 --out runs/mapc
+pirl-evaluate --checkpoint runs/mapc/episode-030000.pt --port 4000 --out runs/eval
+pirl-plot --checkpoint runs/mapc/episode-030000.pt --initial runs/eval/initial.json --out runs/q1
 ```
 
-> **Note:** When running parts of these scripts, you can set optional parameters (e.g., `--no_gpu`, `--lr`, etc.).
+Evaluation reports the fraction of complete episodes that survive. Heatmaps show raw critic values by default. Use `--normalize` for a relative scale specific to one grid. The [run guide](docs/usage.md) covers seeding, resume, alternative modes, logs and plot data.
 
-## Notes
+## Source and provenance
 
-- Portions of the CARLA environment and reward logic are adapted from [DQN-PIRL (ITSC 2024)](https://github.com/hoshino06/pirl_itsc2024).
-- `pirl_carla`, `pirl_carla_la`, and `pirl_carla_town2` pair a continuous TD3 policy with a quantized action interface; `pirl_carla_lacon` is an exploratory fully continuous variant.
-- The released Lagrangian scripts incorporate the penalty into the actor loss and implement separate multiplier updates. Tensor detachment during PDE residual computation prevents the penalty from contributing gradients to the actor parameters. The residual calculation also contains state-indexing and sign inconsistencies across variants.
-- TD3-based value heatmaps visualize min–max normalized Critic Q-values (relative distributions).
+- `src/td3_pirl/`, `configs/` and `tests/` contain the v2 implementation, presets and offline checks.
+- The [original revision](https://github.com/DearHaoyang/td3-lagrangian-pirl/tree/e64fbe0a6f12eed33da6f8b20cde38bd843052d1) preserves the previous README. In the Git checkout, `pirl_carla*` and `environment.yml` remain historical. The only input v2 takes from those directories is the MapC road file. The v2 loader accepts only its own checkpoint schema.
+- [DQN-PIRL](https://arxiv.org/abs/2409.03160) supplies the drifting task and physics-informed learning baseline. [TD3](https://proceedings.mlr.press/v80/fujimoto18a.html) supplies twin critics, delayed updates and target policy smoothing.
+- Project contributions use [Apache-2.0](LICENSE). See [NOTICE](NOTICE) and [third-party sources](docs/sources.md) for the upstream MIT notices and map provenance.
