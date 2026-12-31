@@ -1,7 +1,11 @@
 # td3-lagrangian-pirl
 *28th IEEE International Conference on Intelligent Transportation Systems (ITSC 2025)*
 
-> **Update:** A [v2 implementation](https://github.com/DearHaoyang/td3-lagrangian-pirl/tree/v2/algorithm-upgrade) is available as a post-publication algorithm upgrade, with revised physics constraints, continuous action execution, and offline regression tests.
+> **Project Update**
+>
+> This project began as part of my undergraduate research. After publication, a friend reviewed our paper with the help of Claude 5.6 and brought several potential issues to my attention. I subsequently reviewed the released code and documented my findings in the [Notes](#notes) below.
+>
+> The original released code, training logs, and checkpoints are preserved on this branch for reference. An updated post-publication implementation is available in the [v2 branch](https://github.com/DearHaoyang/td3-lagrangian-pirl/tree/v2/algorithm-upgrade).
 
 ## Requirements
 
